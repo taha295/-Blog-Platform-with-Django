@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Advanced Blog{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h1>Dashboard</h1>
+        <hr>
+
+        {% if user.profile.role == 'admin' %}
+        <div class="mb-3">
+            <a href="{% url 'manage-roles' %}" class="btn btn-primary">Manage User Roles</a>
+        </div>
+        {% endif %}
+
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Posts Overview</h5>
+                        <table class="table">
+                            <tr>
+                                <td>Published Posts:</td>
+                                <td>{{ published_posts_count }}</td>
+                            </tr>
+                            <tr>
+                                <td>Draft Posts:</td>
+                                <td>{{ draft_posts_count }}</td>
+                            </tr>
+                            <tr>
+                                <td>Total Comments:</td>
+                                <td>{{ comments_count }}</td>
+                            </tr>
+                        </table>
+                        <a href="{% url 'post-create' %}" class="btn btn-primary">Create New Post</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Recent Posts</h5>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Status</th>
+                                        <th>Created</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for post in recent_posts %}
+                                        <tr>
+                                            <td><a href="{% url 'post-detail' post.slug %}">{{ post.title }}</a></td>
+                                            <td><span class="badge {% if post.status == 'published' %}bg-success{% else %}bg-warning{% endif %}">{{ post.get_status_display }}</span></td>
+                                            <td>{{ post.created_at|date:"M d, Y" }}</td>
+                                            <td>
+                                                <a href="{% url 'post-update' post.slug %}" class="btn btn-sm btn-primary">Edit</a>
+                                                <a href="{% url 'post-delete' post.slug %}" class="btn btn-sm btn-danger">Delete</a>
+                                            </td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr>
+                                            <td colspan="4">No posts yet.</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                {% if user.profile.role == 'admin' %}
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Pending Comments</h5>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Post</th>
+                                        <th>Comment</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for comment in pending_comments %}
+                                        <tr>
+                                            <td>{{ comment.user.username }}</td>
+                                            <td><a href="{% url 'post-detail' comment.post.slug %}">{{ comment.post.title }}</a></td>
+                                            <td>{{ comment.content|truncatewords:10 }}</td>
+                                            <td>
+                                                <a href="{% url 'approve-comment' comment.id %}" class="btn btn-sm btn-success">Approve</a>
+                                            </td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr>
+                                            <td colspan="4">No pending comments.</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

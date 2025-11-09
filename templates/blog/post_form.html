@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}
+    {% if form.instance.pk %}
+        Edit Post - {{ form.instance.title }}
+    {% else %}
+        New Post
+    {% endif %}
+    - Advanced Blog
+{% endblock %}
+
+{% block extra_head %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <h1>
+            {% if form.instance.pk %}
+                Edit Post
+            {% else %}
+                New Post
+            {% endif %}
+        </h1>
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="mb-3">
+                    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <div class="form-text">{{ field.help_text }}</div>
+                    {% endif %}
+                    {% if field.errors %}
+                        {% for error in field.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary">
+                {% if form.instance.pk %}
+                    Update Post
+                {% else %}
+                    Create Post
+                {% endif %}
+            </button>
+        </form>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // Initialize Select2 for tags with search and tag creation
+        $('#id_tags').select2({
+            tags: true,
+            tokenSeparators: [',', ' '],
+            placeholder: 'Enter tags...',
+            allowClear: true,
+            theme: 'bootstrap4'
+        });
+    });
+</script>
+{% endblock %}
+{% endblock %}
